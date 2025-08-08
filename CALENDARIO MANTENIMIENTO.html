@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calendario de Mantenimiento Preventivo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #0078d7;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .calendar-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      padding: 1rem;
+    }
+    .month {
+      background: white;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .month h3 {
+      text-align: center;
+      margin: 0 0 0.5rem 0;
+      font-size: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.7rem;
+    }
+    th, td {
+      text-align: center;
+      padding: 0.2rem;
+      border: 1px solid #eee;
+      vertical-align: top;
+      height: 50px;
+    }
+    td input, td select {
+      width: 90%;
+      padding: 2px;
+      font-size: 0.6em;
+      box-sizing: border-box;
+    }
+    .weekend {
+      background-color: #fce4ec;
+    }
+    /* Tabla para usuarios */
+    .users-table-container {
+      margin: 1rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .users-table th, .users-table td {
+      border: 1px solid #ccc;
+      padding: 0.4rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .users-table th {
+      background-color: #0078d7;
+      color: white;
+    }
+    .users-section {
+      width: 48%;
+      display: inline-block;
+      vertical-align: top;
+      margin-right: 1%;
+    }
+    .users-section:last-child {
+      margin-right: 0;
+    }
+    .add-user-btn, .save-btn {
+      margin: 0.5rem 0 1rem 0;
+      padding: 0.3rem 0.8rem;
+      background-color: #0078d7;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .add-user-btn:hover, .save-btn:hover {
+      background-color: #005fa3;
+    }
+    .save-container {
+      text-align: center;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Calendario de Mantenimiento Preventivo<br><small>2025 - 2026</small></h1>
+  </header>
+
+  <div class="save-container">
+    <button class="save-btn" onclick="saveAll()">Guardar toda la información</button>
+  </div>
+
+  <div class="calendar-container" id="calendar"></div>
+
+  <!-- Sección de tablas de usuarios -->
+  <div class="users-table-container">
+    <div class="users-section" id="cdmx-section">
+      <h2>OF CDMX</h2>
+      <button class="add-user-btn" onclick="addUser('cdmx')">Agregar usuario</button>
+      <table class="users-table" id="cdmx-table">
+        <thead>
+          <tr>
+            <th>Nombre de usuario</th>
+            <th>Modelo de computadora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Aquí se agregarán los usuarios -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="users-section" id="gdl-section">
+      <h2>OF GDL</h2>
+      <button class="add-user-btn" onclick="addUser('gdl')">Agregar usuario</button>
+      <table class="users-table" id="gdl-table">
+        <thead>
+          <tr>
+            <th>Nombre de usuario</th>
+            <th>Modelo de computadora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Aquí se agregarán los usuarios -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const start = new Date("2025-07-01");
+    const end = new Date("2026-07-31");
+    const container = document.getElementById("calendar");
+
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    // Para guardar las referencias de inputs de notas para guardado
+    const noteInputs = [];
+
+    function generateMonth(year, month) {
+      if (year === 2025 && month === 5) return; // Omitir junio 2025
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const totalDays = lastDay.getDate();
+
+      const monthDiv = document.createElement("div");
+      monthDiv.className = "month";
+      monthDiv.setAttribute("data-year", year);
+      monthDiv.setAttribute("data-month", month);
+      monthDiv.innerHTML = `<h3>${monthNames[month]} ${year}</h3>`;
+
+      const table = document.createElement("table");
+      const headerRow = document.createElement("tr");
+      dayNames.forEach(d => {
+        const th = document.createElement("th");
+        th.textContent = d;
+        headerRow.appendChild(th);
+      });
+      table.appendChild(headerRow);
+
+      let row = document.createElement("tr");
+      let dayIndex = firstDay.getDay();
+
+      for (let i = 0; i < dayIndex; i++) {
+        row.appendChild(document.createElement("td"));
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const date = new Date(year, month, d);
+        const cell = document.createElement("td");
+        if (date.getDay() === 0 || date.getDay() === 6) cell.classList.add("weekend");
+        cell.innerHTML = `<div><strong>${d}</strong></div><input type="text" placeholder="Nota..." />`;
+
+        // Guardamos referencia para luego guardar y cargar
+        const input = cell.querySelector("input");
+        input.dataset.date = `${year}-${(month+1).toString().padStart(2,'0')}-${d.toString().padStart(2,'0')}`;
+        noteInputs.push(input);
+
+        row.appendChild(cell);
+        dayIndex++;
+
+        if (dayIndex % 7 === 0) {
+          table.appendChild(row);
+          row = document.createElement("tr");
+        }
+      }
+
+      while (row.children.length < 7) {
+        row.appendChild(document.createElement("td"));
+      }
+      table.appendChild(row);
+
+      while (table.rows.length < 7) {
+        const fillerRow = document.createElement("tr");
+        for (let i = 0; i < 7; i++) {
+          fillerRow.appendChild(document.createElement("td"));
+        }
+        table.appendChild(fillerRow);
+      }
+
+      monthDiv.appendChild(table);
+      container.appendChild(monthDiv);
+    }
+
+    // Generar calendario y cargar datos guardados
+    let current = new Date(start);
+    while (current <= end) {
+      generateMonth(current.getFullYear(), current.getMonth());
+      current.setMonth(current.getMonth() + 1);
+    }
+
+    // Función para agregar usuarios en las tablas
+    function addUser(oficina, name = "", model = "") {
+      const tbody = document.getElementById(oficina + "-table").querySelector("tbody");
+      const row = document.createElement("tr");
+
+      // Celda nombre de usuario
+      const userCell = document.createElement("td");
+      const userInput = document.createElement("input");
+      userInput.type = "text";
+      userInput.placeholder = "Nombre de usuario";
+      userInput.value = name;
+      userCell.appendChild(userInput);
+      row.appendChild(userCell);
+
+      // Celda modelo de computadora
+      const modelCell = document.createElement("td");
+      const modelInput = document.createElement("input");
+      modelInput.type = "text";
+      modelInput.placeholder = "Modelo de computadora";
+      modelInput.value = model;
+      modelCell.appendChild(modelInput);
+      row.appendChild(modelCell);
+
+      tbody.appendChild(row);
+    }
+
+    // Guardar todo (notas + usuarios)
+    function saveAll() {
+      // Guardar notas del calendario
+      const notesData = {};
+      noteInputs.forEach(input => {
+        if(input.value.trim() !== "") {
+          notesData[input.dataset.date] = input.value.trim();
+        }
+      });
+      localStorage.setItem("calendarNotes", JSON.stringify(notesData));
+
+      // Guardar usuarios CDMX
+      const cdmxUsers = getUsersFromTable("cdmx-table");
+      localStorage.setItem("usersCDMX", JSON.stringify(cdmxUsers));
+
+      // Guardar usuarios GDL
+      const gdlUsers = getUsersFromTable("gdl-table");
+      localStorage.setItem("usersGDL", JSON.stringify(gdlUsers));
+
+      alert("¡Información guardada exitosamente!");
+    }
+
+    // Obtener usuarios desde tabla
+    function getUsersFromTable(tableId) {
+      const users = [];
+      const tbody = document.getElementById(tableId).querySelector("tbody");
+      for (const row of tbody.rows) {
+        const name = row.cells[0].querySelector("input").value.trim();
+        const model = row.cells[1].querySelector("input").value.trim();
+        if (name !== "" || model !== "") {
+          users.push({ name, model });
+        }
+      }
+      return users;
+    }
+
+    // Cargar datos guardados
+    function loadSavedData() {
+      // Cargar notas calendario
+      const notesData = JSON.parse(localStorage.getItem("calendarNotes") || "{}");
+      noteInputs.forEach(input => {
+        if(notesData[input.dataset.date]) {
+          input.value = notesData[input.dataset.date];
+        }
+      });
+
+      // Cargar usuarios CDMX
+      const cdmxUsers = JSON.parse(localStorage.getItem("usersCDMX") || "[]");
+      cdmxUsers.forEach(user => addUser("cdmx", user.name, user.model));
+
+      // Cargar usuarios GDL
+      const gdlUsers = JSON.parse(localStorage.getItem("usersGDL") || "[]");
+      gdlUsers.forEach(user => addUser("gdl", user.name, user.model));
+    }
+
+    // Al cargar la página, cargar datos guardados
+    window.onload = () => {
+      loadSavedData();
+    }
+  </script>
+</body>
+</html>
